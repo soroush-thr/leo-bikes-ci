@@ -1,0 +1,4 @@
+[core]
+    remote = team
+['remote "team"']
+    url = ../team-store
