@@ -9,7 +9,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 WEEK = pd.Timedelta(days=7)
-SETTINGS = dict(n_estimators=50, learning_rate=0.03, num_leaves=35, min_child_samples=35, subsample=0.57, subsample_freq=1,
+SETTINGS = dict(n_estimators=500, learning_rate=0.03, num_leaves=35, min_child_samples=35, subsample=0.57, subsample_freq=1,
                 colsample_bytree=0.97, random_state=0)
 
 

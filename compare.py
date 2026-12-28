@@ -34,7 +34,7 @@ def main(folder: str) -> None:
     if other != HERE:
         (other / "data").mkdir(exist_ok=True)
         shutil.copy(HERE / "data" / "bike_hour.csv", other / "data")           # the same rows for both
-    live, new = errors(other), errors(HERE)        # one after the other: together they fight for the same processors (86 s, not 10)
+    live, new = errors(other), errors(HERE)        # one after the other: together they fight for the same processors (86 s, not 6)
     average = [sum(e) / len(e) for e in (live, new)]
     worse = average[1] - average[0]
     lines = ["| four weeks before | main | this change |", "|---|---|---|"]
