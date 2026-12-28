@@ -1,12 +1,21 @@
 name: pipeline
-on: [push, pull_request]
+on:
+  push: {branches: [main]}
+  pull_request:
+
+permissions: {contents: read}              # the robot may read; every job that needs more says so
+
+concurrency:                               # a new push to the same pull request stops the old run
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
-      - run: pip install -r requirements/tests.txt
+      - run: pip install -q uv==0.14.0 && uv pip install --system -r requirements/tests.txt
       - run: python -m pytest -q
