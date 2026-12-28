@@ -24,3 +24,5 @@ def day_forecast():
     bikes = [round(b) for b in forecast(model, weather)]
     return {"day": f"{weather['dteday'][0]:%Y-%m-%d}", "commit": COMMIT, "knows_until": card["knows_until"],
             "hours": [{"hour": int(h), "bikes": b} for h, b in zip(weather["hr"], bikes)]}
+
+# One day of forecasts; the weather of the day is in weather.csv
