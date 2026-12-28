@@ -1,0 +1,2 @@
+# text files have the same bytes on every system, so DVC sees the same fingerprint on Windows and Linux
+* text=auto eol=lf

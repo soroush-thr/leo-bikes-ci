@@ -1,0 +1,4 @@
+-r service.in
+scikit-learn==1.10.0
+pyyaml==6.0.5
+pytest==9.2.0

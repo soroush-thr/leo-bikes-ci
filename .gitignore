@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+reports/
+model/
+/data/bike_hour.csv
+/main/
+/team-store/
+.dvc/config.local
+.dvc/tmp/
+.dvc/cache/
