@@ -1,0 +1,2 @@
+-c tests.txt
+dvc==3.68.0

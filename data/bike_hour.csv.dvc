@@ -1,0 +1,5 @@
+outs:
+- md5: 0737b37d59394934bbd30154840f7c93
+  size: 770375
+  hash: md5
+  path: bike_hour.csv

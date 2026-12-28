@@ -19,3 +19,22 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -q uv==0.14.0 && uv pip install --system -r requirements/tests.txt
       - run: python -m pytest -q
+
+  gate:                                    # makes the model, and says no if it is worse than the one on main
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with: {ref: main, path: main}
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q uv==0.14.0 && uv pip install --system -r requirements/tests.txt -r requirements/data.txt
+      - run: python steps.py check
+      - run: python steps.py rehearse
+      - run: python compare.py main
+        if: github.event_name == 'pull_request'
+      - run: python steps.py train
+      - uses: actions/upload-artifact@v7
+        with: {name: model, path: model/, if-no-files-found: error, retention-days: 30}
