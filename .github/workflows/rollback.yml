@@ -1,0 +1,28 @@
+name: rollback
+run-name: back to ${{ inputs.commit }}
+on:
+  workflow_dispatch:
+    inputs:
+      commit: {description: "The first 7 characters of the commit that should be live again", required: true}
+      why: {description: "One sentence for the diary", required: true}
+
+permissions: {}
+
+jobs:
+  back:                                    # nothing is built and nothing is trained: the old image is still there
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    concurrency: production
+    permissions: {packages: write}
+    env:                                   # text from a person goes into a variable, never directly into a command
+      COMMIT: ${{ inputs.commit }}
+      WHY: ${{ inputs.why }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          [[ "$COMMIT" =~ ^[0-9a-f]{7}$ ]] || { echo "this is not the name of a version: $COMMIT"; exit 1; }
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create --tag "$IMAGE:live" "$IMAGE:$COMMIT"
+          echo "live again: $COMMIT. Why: $WHY" >> "$GITHUB_STEP_SUMMARY"

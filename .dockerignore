@@ -1,0 +1,9 @@
+# everything stays out ...
+*
+# ... except what the Dockerfile copies
+!requirements/service.txt
+!bike_model.py
+!smoke.py
+!service/
+!model/
+**/__pycache__
