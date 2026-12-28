@@ -41,3 +41,41 @@ jobs:
       - run: python steps.py train
       - uses: actions/upload-artifact@v7
         with: {name: model, path: model/, if-no-files-found: error, retention-days: 30}
+
+  image:                                   # packs that model once, tries it, publishes it under the name of its commit
+    needs: gate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {contents: read, packages: write}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {name: model, path: model}
+      - name: names
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          echo "VERSION=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - run: docker build --build-arg COMMIT="$VERSION" --label org.opencontainers.image.source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --tag "$IMAGE:$VERSION" .
+      - run: docker run --detach --name try --publish 8000:8000 "$IMAGE:$VERSION"
+      - run: python3 smoke.py http://127.0.0.1:8000 --commit "$VERSION"
+      - run: docker logs try
+        if: failure()
+      - run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        env: {TOKEN: "${{ github.token }}"}
+      - run: docker push "$IMAGE:$VERSION"
+
+  deploy:                                  # moves the label "live"; the server asks for it (server/update.py)
+    needs: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production                # here a person can be asked first
+    concurrency: production                # never two releases at the same time
+    permissions: {packages: write}
+    steps:
+      - run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        env: {TOKEN: "${{ github.token }}"}
+      - run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker buildx imagetools create --tag "$IMAGE:live" "$IMAGE:${GITHUB_SHA::7}"
+          echo "live: ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
