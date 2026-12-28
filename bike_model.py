@@ -33,7 +33,7 @@ def features(hours: pd.DataFrame) -> pd.DataFrame:
     out = pd.DataFrame({"hour": hours["hr"], "dow": day.day_of_week, "workingday": hours["workingday"], "holiday": hours["holiday"],
                         "month": day.month, "year": day.year - 2011, "weather": hours["weathersit"], "temp": hours["temp"],
                         "atemp": hours["atemp"], "hum": hours["hum"], "windspeed": hours["windspeed"]})
-    out["hour_of_week"] = pd.Categorical(out["dow"] + out["hour"] * 24, categories=range(168))
+    out["hour_of_week"] = pd.Categorical(out["hour"] + 24 * out["dow"], categories=range(168))
     return out
 
 
