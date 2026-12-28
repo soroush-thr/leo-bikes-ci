@@ -56,13 +56,17 @@ jobs:
         run: |
           echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
           echo "VERSION=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
-      - run: docker build --build-arg COMMIT="$VERSION" --label org.opencontainers.image.source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --tag "$IMAGE:$VERSION" .
+      - run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        env: {TOKEN: "${{ github.token }}"}
+      - name: build                        # layers that did not change come from the live image: the server need not download them again
+        run: >
+          docker buildx build --load --cache-from "type=registry,ref=$IMAGE:live" --cache-to type=inline
+          --build-arg COMMIT="$VERSION" --label org.opencontainers.image.source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          --tag "$IMAGE:$VERSION" .
       - run: docker run --detach --name try --publish 8000:8000 "$IMAGE:$VERSION"
       - run: python3 smoke.py http://127.0.0.1:8000 --commit "$VERSION"
       - run: docker logs try
         if: failure()
-      - run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-        env: {TOKEN: "${{ github.token }}"}
       - run: docker push "$IMAGE:$VERSION"
 
   deploy:                                  # moves the label "live"; the server asks for it (server/update.py)
