@@ -28,9 +28,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
         with: {ref: main, path: main}
+      - uses: actions/checkout@v7
+        with: {ref: data-store, path: team-store}
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: pip install -q uv==0.14.0 && uv pip install --system -r requirements/tests.txt -r requirements/data.txt
+      - run: dvc pull
       - run: python steps.py check
       - run: python steps.py rehearse
       - run: python compare.py main
